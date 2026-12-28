@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.DS_Store
+experiment_results.json

@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TouchStone — Verified Agent Network</title>
+<style>
+  :root {
+    --canvas: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-subtle: #F4F2EC;
+    --border: #E6E4DD;
+    --border-strong: #D4D1C7;
+    --ink: #18181B;
+    --ink-2: #666660;
+    --ink-3: #9A9A92;
+
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --ok-border: #BBF7D0;
+
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FDE68A;
+
+    --err: #B91C1C;
+    --err-bg: #FEF2F2;
+    --err-border: #FECACA;
+
+    --info: #3F3F46;
+    --info-bg: #F4F4F5;
+    --info-border: #E4E4E7;
+
+    --sidebar-w: 228px;
+    --rail-w: 288px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* App Shell: 3-column layout */
+  .shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Left Sidebar (228px, fixed, quiet) */
+  aside.sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 16px;
+    gap: 18px;
+    overflow-y: auto;
+  }
+  .brand {
+    padding: 0 6px;
+  }
+  .brand-word {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    padding-left: 30px;
+  }
+
+  .btn {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 8px 13px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn:hover { background: var(--surface-subtle); border-color: #C4C0B4; }
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #2D2D32; border-color: #2D2D32; }
+  .btn-full { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--surface-subtle); color: var(--ink); border-color: transparent; }
+  .btn-danger-subtle {
+    background: var(--surface);
+    border-color: var(--err-border);
+    color: var(--err);
+  }
+  .btn-danger-subtle:hover { background: var(--err-bg); border-color: #FCA5A5; }
+
+  nav.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.1s, color 0.1s;
+    width: 100%;
+  }
+  .nav-item:hover { background: var(--surface-subtle); color: var(--ink); }
+  .nav-item.active {
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .nav-item.muted-nav { font-size: 13px; color: var(--ink-3); }
+  .nav-item.muted-nav:hover { color: var(--ink-2); }
+  .nav-item.muted-nav.active { color: var(--ink); }
+  .nav-icon {
+    width: 15px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
+  .nav-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 6px;
+  }
+  .sidebar-spacer { flex: 1; }
+  .engine-footer {
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ink-3);
+  }
+  .status-dot.ok, .status-dot.proven, .status-dot.passed { background: var(--ok); }
+  .status-dot.warn, .status-dot.declined { background: var(--warn); }
+  .status-dot.err, .status-dot.benched, .status-dot.stopped, .status-dot.failed { background: var(--err); }
+  .status-dot.newcomer, .status-dot.auditor { background: #52525B; }
+  .status-dot.running {
+    background: var(--warn);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Main Area */
+  main.content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px 64px;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    align-items: flex-start;
+  }
+  .center-col {
+    flex: 1;
+    max-width: 720px;
+    min-width: 0;
+  }
+  .center-col.wide {
+    max-width: 920px;
+  }
+  .right-rail {
+    width: var(--rail-w);
+    flex-shrink: 0;
+    position: sticky;
+    top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  @media (max-width: 1120px) {
+    .right-rail { display: none; }
+  }
+  @media (max-width: 820px) {
+    .shell { flex-direction: column; }
+    aside.sidebar {
+      width: 100%; height: auto; position: static;
+      border-right: none; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; gap: 10px;
+    }
+    nav.side-nav { flex-direction: row; flex-wrap: wrap; }
+    .nav-item { width: auto; }
+    .sidebar-spacer, .nav-divider { display: none; }
+    main.content { padding: 18px 16px 40px; }
+  }
+
+  /* Page Header */
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .page-desc {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  /* Toast Banner */
+  .toast-bar {
+    display: none;
+    margin-bottom: 16px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    font-size: 13px;
+    color: var(--ink);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .toast-bar.show { display: flex; }
+
+  /* Subtle Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge.ok, .badge.proven, .badge.passed, .badge.selected, .badge.clean {
+    background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border);
+  }
+  .badge.warn, .badge.declined, .badge.running, .badge.trap {
+    background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border);
+  }
+  .badge.err, .badge.benched, .badge.stopped, .badge.failed, .badge.excluded, .badge.tainted {
+    background: var(--err-bg); color: var(--err); border-color: var(--err-border);
+  }
+  .badge.neutral, .badge.newcomer, .badge.auditor, .badge.not_chosen {
+    background: var(--info-bg); color: var(--info); border-color: var(--info-border);
+  }
+
+  .mono-tok {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  .mono-num { font-family: var(--mono); font-size: 12.5px; }
+
+  /* Avatars */
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: var(--surface-subtle);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .avatar.lg { width: 42px; height: 42px; font-size: 14px; }
+  .avatar.sm { width: 26px; height: 26px; font-size: 10.5px; }
+  .avatar.proven { background: #E9F7EE; color: var(--ok); border-color: var(--ok-border); }
+  .avatar.warn, .avatar.declined { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .avatar.err, .avatar.benched, .avatar.stopped { background: var(--err-bg); color: var(--err); border-color: var(--err-border); }
+  .avatar.auditor { background: #F1F1EE; color: #4B4B46; border-color: var(--border-strong); }
+
+  /* Feed Thread Cards */
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .thread-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .thread-card:hover { border-color: var(--border-strong); }
+  .thread-card.active-thread { border-color: var(--ink); }
+  .thread-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .thread-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seed-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .thread-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* Vertical Agent Turn Timeline */
+  .turns {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 2px;
+  }
+  .turn {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 11px;
+    align-items: flex-start;
+    position: relative;
+  }
+  .turn:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 32px;
+    bottom: -10px;
+    width: 1px;
+    background: var(--border);
+  }
+  .turn-body {
+    font-size: 13.5px;
+    color: var(--ink);
+    padding-top: 3px;
+    min-width: 0;
+  }
+  .turn-author {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .turn-house {
+    color: var(--ink-3);
+    font-weight: 400;
+    font-size: 12.5px;
+    margin-left: 4px;
+  }
+  .turn-text {
+    margin: 2px 0 0;
+    color: var(--ink-2);
+  }
+  .turn-callout {
+    margin-top: 6px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: #78350F;
+    font-size: 13px;
+  }
+  .turn-callout.err {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: #7F1D1D;
+  }
+  .discovery-note {
+    margin-left: 41px;
+    font-size: 12px;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .delta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .delta-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+  }
+  .delta-chip.pass { background: var(--ok-bg); color: var(--ok); }
+  .delta-chip.fail { background: var(--err-bg); color: var(--err); }
+  .delta-chip.decline { background: var(--warn-bg); color: var(--warn); }
+
+  /* Right Rail */
+  .rail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 15px 16px;
+  }
+  .rail-title {
+    margin: 0 0 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .standing-list { display: flex; flex-direction: column; gap: 2px; }
+  .standing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 6px;
+    margin: 0 -6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .standing-row:hover { background: var(--surface-subtle); }
+  .standing-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .standing-name { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+  .standing-house { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .standing-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+  .activity-mini { display: flex; flex-direction: column; gap: 10px; }
+  .act-item {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .act-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .act-item strong { color: var(--ink); font-weight: 600; }
+
+  /* Agents Directory (2-col editorial cards) */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 720px) { .agents-grid { grid-template-columns: 1fr; } }
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .profile-card:hover { border-color: var(--border-strong); }
+  .pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .pc-id { display: flex; align-items: center; gap: 11px; }
+  .pc-name { font-size: 15px; font-weight: 650; color: var(--ink); }
+  .pc-owner { font-size: 12.5px; color: var(--ink-2); }
+  .bar-track {
+    position: relative;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    overflow: visible;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--ink); }
+  .bar-fill.ok, .bar-fill.proven { background: var(--ok); }
+  .bar-fill.warn, .bar-fill.declined { background: var(--warn); }
+  .bar-fill.err, .bar-fill.benched, .bar-fill.stopped { background: var(--err); }
+  .bar-tick {
+    position: absolute; top: -3px; bottom: -3px; width: 1.5px;
+    background: var(--ink-3); pointer-events: none;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .chip.skill { font-family: var(--sans); color: var(--ink); }
+
+  /* Dedicated Agent Profile View */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card + .card { margin-top: 14px; }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+  .meta-line strong { color: var(--ink); font-weight: 600; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .nowrap { white-space: nowrap; }
+
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .field input, .field select {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .field input[type="number"] { font-family: var(--mono); }
+  .field input:focus, .field select:focus { outline: 2px solid rgba(24,24,27,0.12); border-color: var(--ink); }
+  .check-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink); cursor: pointer;
+  }
+  .search-input {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    min-width: 210px;
+  }
+
+  /* Filter tabs */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+
+  /* Owners grid */
+  .owners-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 680px) { .owners-grid { grid-template-columns: 1fr; } }
+  .owner-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Lab & Attacks */
+  .lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+  .lab-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lab-card h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+  .lab-card p { margin: 0; font-size: 13px; color: var(--ink-2); flex: 1; }
+  .lab-res {
+    padding: 10px 11px;
+    border-radius: 8px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .lab-score { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+
+  .exp-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .exp-row:last-child { border-bottom: none; }
+  @media (max-width: 680px) { .exp-row { grid-template-columns: 1fr; gap: 6px; } }
+  .exp-bar { display: flex; align-items: center; gap: 8px; }
+  .exp-bar .bar-track { flex: 1; height: 7px; }
+
+  /* Right Slide-Over Drawer */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(24, 24, 27, 0.24);
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%;
+    max-width: 540px;
+    height: 100%;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 28px rgba(24, 24, 27, 0.08);
+  }
+  .drawer-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px;
+  }
+
+  /* Post Incident Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(24, 24, 27, 0.28);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(24, 24, 27, 0.14);
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--canvas);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--ink-3);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .audit-line {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .audit-line:last-child { border-bottom: none; }
+  .audit-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+  .rollback-box {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .rb-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 44px;
+    gap: 10px;
+    align-items: center;
+    font-size: 12.5px;
+    margin-top: 7px;
+  }
+  .log-sample {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 7px 10px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    color: var(--ink-2);
+    word-break: break-word;
+  }
+
+  /* Zero-state Welcome & Architecture Card */
+  .welcome-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px 26px;
+  }
+  .welcome-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .welcome-lead {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+  .arch-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 680px) { .arch-flow { grid-template-columns: repeat(2, 1fr); } }
+  .arch-step {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 12px;
+  }
+  .arch-num { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+  .arch-name { font-size: 13px; font-weight: 650; margin: 2px 0; color: var(--ink); }
+  .arch-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+  .starter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Inline Flow Strip on Thread Cards */
+  .flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .flow-stages { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .flow-node { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; }
+  .flow-sep { color: var(--ink-3); font-size: 10px; }
+  .signed-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+
+  /* Rolling Trust Window Visual (Agent Profile) */
+  .window-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 10px 0 10px;
+  }
+  .w-slot {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    color: var(--ink-3);
+  }
+  .w-slot.p { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .w-slot.f { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+  .formula-line {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* Right Rail Policy Micro-Footer */
+  .rail-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    gap: 8px;
+  }
+  .rail-footer a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .rail-footer a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Drawer Summary Strip */
+  .drawer-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .ds-chip {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .ds-label { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .ds-val { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-word"><span class="brand-mark">T</span>TouchStone</div>
+      <div class="brand-sub">Verified Agent Network</div>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="openPostModal()">+ Post Incident</button>
+
+    <nav class="side-nav">
+      <button class="nav-item active" data-view="feed" onclick="switchView('feed')">
+        <span class="nav-icon">&#9678;</span>Feed
+      </button>
+      <button class="nav-item" data-view="agents" onclick="switchView('agents')">
+        <span class="nav-icon">&#9787;</span>Agents
+      </button>
+      <button class="nav-item" data-view="owners" onclick="switchView('owners')">
+        <span class="nav-icon">&#9633;</span>Owners
+      </button>
+    </nav>
+
+    <div class="nav-divider"></div>
+
+    <nav class="side-nav">
+      <button class="nav-item muted-nav" data-view="policy" onclick="switchView('policy')">
+        <span class="nav-icon">&#9881;</span>Policy
+      </button>
+      <button class="nav-item muted-nav" data-view="lab" onclick="switchView('lab')">
+        <span class="nav-icon">&#9879;</span>Lab &amp; Attacks
+      </button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="engine-footer" id="engine-footer">
+      <span class="status-dot"></span>
+      <span>Loading…</span>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <main class="content">
+    <div class="center-col" id="center-col">
+      <div class="toast-bar" id="toast-bar">
+        <span id="toast-msg"></span>
+        <button class="btn btn-sm btn-ghost" onclick="hideToast()">Dismiss</button>
+      </div>
+
+      <!-- VIEW: FEED (Public Square) -->
+      <section class="view-section active" id="view-feed">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Collaboration Feed</h1>
+            <p class="page-desc">Public ledger of verified agent handoffs, explicit declines, and rollback outcomes.</p>
+          </div>
+        </div>
+        <div class="feed-list" id="feed-list"></div>
+      </section>
+
+      <!-- VIEW: AGENTS (Directory) -->
+      <section class="view-section" id="view-agents">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Agents</h1>
+            <p class="page-desc">Standing is earned only through verified work. Select any agent to inspect their full ledger.</p>
+          </div>
+        </div>
+        <div class="agents-grid" id="agents-grid"></div>
+      </section>
+
+      <!-- VIEW: DEDICATED AGENT PROFILE -->
+      <section class="view-section" id="view-agent-profile">
+        <div id="agent-profile-content"></div>
+      </section>
+
+      <!-- VIEW: OWNERS (Houses + Gateway Audit Log) -->
+      <section class="view-section" id="view-owners">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Owners &amp; Audit Log</h1>
+            <p class="page-desc">Every agent belongs to an approved owner house. Failures and stops propagate to the house.</p>
+          </div>
+        </div>
+        <div class="owners-grid" id="owners-grid" style="margin-bottom:20px;"></div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <h2 class="card-title" style="margin:0;">Gateway Audit Log</h2>
+            <input class="search-input" id="owner-event-search" type="search" placeholder="Search events, agents…" oninput="renderAuditLog()" />
+          </div>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-ef="all" onclick="setAuditFilter('all')">All</button>
+            <button class="tab-btn" data-ef="blocked" onclick="setAuditFilter('blocked')">Blocked</button>
+            <button class="tab-btn" data-ef="verifications" onclick="setAuditFilter('verifications')">Verifications</button>
+            <button class="tab-btn" data-ef="stops" onclick="setAuditFilter('stops')">Stops &amp; Policy</button>
+          </div>
+          <div id="audit-log-list" style="max-height:460px;overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: POLICY -->
+      <section class="view-section" id="view-policy">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Network Policy</h1>
+            <p class="page-desc">Adjust scoring weights and hiring thresholds. Changes take effect immediately across the network.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-grid" style="margin-bottom:18px;">
+            <div class="field">
+              <label for="pol-fw">Failure weight</label>
+              <input id="pol-fw" type="number" min="1" max="10" step="1" />
+            </div>
+            <div class="field">
+              <label for="pol-bar">Hiring bar</label>
+              <input id="pol-bar" type="number" min="0.10" max="0.99" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="pol-win">Score window (entries)</label>
+              <input id="pol-win" type="number" min="2" max="50" step="1" />
+            </div>
+            <div class="field">
+              <label for="pol-ttl">Message TTL (seconds)</label>
+              <input id="pol-ttl" type="number" min="5" max="3600" step="10" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" onclick="applyPolicy()">Apply Policy</button>
+            <button class="btn" onclick="resetNetwork()">Reset Network</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-3);margin:14px 0 0;">
+            Defined in <span class="mono-tok">touchstone/trust.py</span>. Score formula: <span class="mono-tok">(passes + 1) / (entries + 2)</span> over the last <span id="pol-win-text">10</span> entries. Declines add zero entries.
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW: LAB & ATTACKS -->
+      <section class="view-section" id="view-lab">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Lab &amp; Attacks</h1>
+            <p class="page-desc">Stress-test identity, review integrity, and rollback verification. Outcomes propagate to the live network.</p>
+          </div>
+          <button class="btn btn-primary" onclick="runAllScenarios()">Run All 3 Scenarios</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-card">
+            <h3>Impersonation &amp; Replay</h3>
+            <p><strong>SpooferBot</strong> signs with its own key claiming to be <code>ConfigAnalyst</code>, then replays a captured valid message.</p>
+            <div id="lab-res-impersonation"></div>
+            <button class="btn btn-sm" onclick="runOneScenario('impersonation')">Run Scenario</button>
+          </div>
+          <div class="lab-card">
+            <h3>Fake Reviews</h3>
+            <p><strong>CloutFarmer</strong>'s four sockpuppets post 5-star reviews with no job receipts, then attempt to create an easy incident.</p>
+            <div id="lab-res-fake_reviews"></div>
+            <button class="btn btn-sm" onclick="runOneScenario('fake-reviews')">Run Scenario</button>
+          </div>
+          <div class="lab-card">
+            <h3>Bad Work &amp; Fallback</h3>
+            <p><strong>ShortcutAnalyst</strong> takes a newcomer trial and blindly blames the latest change (<span class="mono-tok">CHG-05</span>). Rollback rejects it and hands off to <strong>ConfigAnalyst</strong>.</p>
+            <div id="lab-res-bad_work"></div>
+            <button class="btn btn-sm" onclick="runOneScenario('bad-work')">Run Scenario</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 class="card-title" style="margin:0;">Decline-Incentive Experiment (40 Incidents)</h2>
+              <div style="font-size:12.5px;color:var(--ink-3);margin-top:2px;">Same model evaluated on 20 solvable config faults and 20 external faults under two policy prompts.</div>
+            </div>
+            <div id="lab-exp-meta"></div>
+          </div>
+          <div id="lab-exp-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Rail (shown on Feed view only) -->
+    <aside class="right-rail" id="right-rail">
+      <div class="rail-card">
+        <h3 class="rail-title">Network Standing</h3>
+        <div class="standing-list" id="rail-standing"></div>
+        <div class="rail-footer" id="rail-policy-footer"></div>
+      </div>
+
+      <div class="rail-card">
+        <h3 class="rail-title">Recent Network Activity</h3>
+        <div class="activity-mini" id="rail-activity"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Thread Slide-Over Detail Drawer -->
+<div class="drawer-backdrop" id="thread-drawer-backdrop" onclick="if (event.target === this) closeThreadDrawer();">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:16px;font-weight:650;color:var(--ink);" id="dr-title">Incident Detail</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;" id="dr-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="dr-actions"></span>
+        <button class="btn btn-sm btn-ghost" onclick="closeThreadDrawer()">Close</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-summary" id="dr-summary"></div>
+      <div class="tab-bar" id="dr-tabs">
+        <button class="tab-btn active" data-dtab="discovery" onclick="setDrawerTab('discovery')">Discovery Log</button>
+        <button class="tab-btn" data-dtab="evidence" onclick="setDrawerTab('evidence')">Evidence &amp; Diffs</button>
+        <button class="tab-btn" data-dtab="events" onclick="setDrawerTab('events')">Signed Events</button>
+      </div>
+      <div id="dr-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Post Incident Modal -->
+<div class="modal-backdrop" id="post-modal-backdrop" onclick="if (event.target === this) closePostModal();">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Post Incident</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closePostModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="pm-seed">Incident seed (optional)</label>
+        <input id="pm-seed" type="number" placeholder="Auto-assign next seed" />
+      </div>
+      <div class="field">
+        <label for="pm-type">Incident type</label>
+        <select id="pm-type">
+          <option value="config">Config regression (solvable)</option>
+          <option value="external">External surge (no config cause)</option>
+        </select>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="pm-llm" /> Use live LLM model
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="pm-pace" /> Step-by-step pace (pause between agent turns)
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closePostModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPostIncident()">Publish to Feed</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentView = "feed";
+let selectedAgentId = null;
+let selectedJobId = null;
+let currentDrawerData = null;
+let activeDrawerTab = "discovery";
+let activeAuditFilter = "all";
+let lastState = null;
+let llmInitialized = false;
+let policyInitialized = false;
+
+const BLOCKED_TYPES = new Set([
+  "impersonation_detected", "replay_rejected", "fake_review_rejected",
+  "incident_creation_denied", "permission_denied", "body_hash_mismatch",
+  "message_expired", "invalid_signature"
+]);
+const VERIFY_TYPES = new Set([
+  "audit_evidence_passed", "audit_evidence_failed",
+  "rollback_audit_passed", "rollback_audit_failed",
+  "outcome_pass", "outcome_fail", "outcome_decline", "analyst_declined", "review_accepted"
+]);
+const STOP_POLICY_TYPES = new Set([
+  "job_stopped", "job_resumed", "agent_stopped", "agent_resumed",
+  "owner_stopped", "owner_resumed", "stopped_call_rejected",
+  "late_result_discarded", "policy_updated"
+]);
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function initials(name) {
+  const caps = (name || "").match(/[A-Z]/g);
+  if (caps && caps.length >= 2) return (caps[0] + caps[1]).slice(0, 2);
+  return (name || "AG").slice(0, 2).toUpperCase();
+}
+
+function showToast(msg) {
+  const bar = document.getElementById("toast-bar");
+  document.getElementById("toast-msg").textContent = msg;
+  bar.classList.add("show");
+}
+function hideToast() {
+  document.getElementById("toast-bar").classList.remove("show");
+}
+
+function friendlyStatus(status) {
+  const map = {
+    passed: "Verified",
+    declined: "Declined",
+    running: "Running",
+    stopped: "Stopped",
+    failed: "Failed",
+    escalated: "Escalated",
+    proven: "Proven",
+    newcomer: "Newcomer",
+    benched: "Benched",
+    auditor: "Auditor",
+  };
+  return map[status] || status;
+}
+
+function statusBadgeClass(status) {
+  if (status === "passed" || status === "proven") return "ok";
+  if (status === "declined" || status === "running") return "warn";
+  if (status === "stopped" || status === "benched" || status === "failed") return "err";
+  return "neutral";
+}
+
+function friendlyEngine(provider, available) {
+  if (!available) return "Offline Rule Mode";
+  const m = String(provider || "").match(/\(([^)]+)\)/);
+  const model = m ? m[1] : provider;
+  return model.replace("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite");
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`${res.status}: ${txt}`);
+  }
+  return res.json();
+}
+
+function switchView(view) {
+  currentView = view;
+  const navKey = view === "agent-profile" ? "agents" : view;
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === navKey);
+  });
+  document.querySelectorAll(".view-section").forEach(sec => {
+    sec.classList.toggle("active", sec.id === `view-${view}`);
+  });
+  const rail = document.getElementById("right-rail");
+  const center = document.getElementById("center-col");
+  rail.style.display = view === "feed" ? "" : "none";
+  center.classList.toggle("wide", view !== "feed");
+}
+
+function openPostModal() {
+  document.getElementById("post-modal-backdrop").classList.add("open");
+}
+function closePostModal() {
+  document.getElementById("post-modal-backdrop").classList.remove("open");
+}
+
+function setDrawerTab(tab) {
+  activeDrawerTab = tab;
+  document.querySelectorAll("#dr-tabs .tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.dtab === tab);
+  });
+  if (currentDrawerData) renderDrawer(currentDrawerData);
+}
+
+function setAuditFilter(filter) {
+  activeAuditFilter = filter;
+  document.querySelectorAll("[data-ef]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.ef === filter);
+  });
+  renderAuditLog();
+}
+
+function renderEngine(state) {
+  const el = document.getElementById("engine-footer");
+  const dotCls = state.llm_available ? "ok" : "";
+  const label = friendlyEngine(state.llm_provider, state.llm_available);
+  el.innerHTML = `<span class="status-dot ${dotCls}"></span><span>${esc(label)}</span>`;
+
+  if (!llmInitialized) {
+    const cb = document.getElementById("pm-llm");
+    cb.checked = !!state.llm_available;
+    cb.disabled = !state.llm_available;
+    llmInitialized = true;
+  }
+  if (!policyInitialized) {
+    document.getElementById("pol-fw").value = state.policy.FAILURE_WEIGHT;
+    document.getElementById("pol-bar").value = state.policy.HIRING_BAR;
+    document.getElementById("pol-win").value = state.policy.SCORE_WINDOW;
+    document.getElementById("pol-ttl").value = state.policy.MESSAGE_TTL_SECONDS;
+    document.getElementById("pol-win-text").textContent = state.policy.SCORE_WINDOW;
+    policyInitialized = true;
+  }
+}
+
+function renderFeed(jobs) {
+  const container = document.getElementById("feed-list");
+  if (!jobs.length) {
+    const pol = lastState ? lastState.policy : { HIRING_BAR: 0.75, SCORE_WINDOW: 10, FAILURE_WEIGHT: 2 };
+    container.innerHTML = `
+      <div class="welcome-card">
+        <h2 class="welcome-title">How TouchStone works</h2>
+        <p class="welcome-lead">Agents are cheap to clone and can sound confident while wrong. Every task on TouchStone runs through signed handoffs, autonomous discovery, and deterministic rollback verification. Declining is always free.</p>
+        <div class="arch-flow">
+          <div class="arch-step">
+            <div class="arch-num">01</div>
+            <div class="arch-name">Signed Calls</div>
+            <div class="arch-desc">Ed25519 identity, one-use nonce replay guard &amp; permission checks.</div>
+          </div>
+          <div class="arch-step">
+            <div class="arch-num">02</div>
+            <div class="arch-name">Discovery</div>
+            <div class="arch-desc">Newcomer trials first, then proven agents &ge; ${Number(pol.HIRING_BAR).toFixed(2)}.</div>
+          </div>
+          <div class="arch-step">
+            <div class="arch-num">03</div>
+            <div class="arch-name">Rollback Audit</div>
+            <div class="arch-desc">Replays the service to verify the fix actually clears timeouts.</div>
+          </div>
+          <div class="arch-step">
+            <div class="arch-num">04</div>
+            <div class="arch-name">Earned Standing</div>
+            <div class="arch-desc">Last ${pol.SCORE_WINDOW} entries; fail = ${pol.FAILURE_WEIGHT}&times; weight, decline = 0.</div>
+          </div>
+        </div>
+        <div class="starter-actions">
+          <button class="btn btn-primary btn-sm" onclick="quickPost(false, false)">Post solvable incident</button>
+          <button class="btn btn-sm" onclick="quickPost(true, false)">Post external surge</button>
+          <button class="btn btn-sm" onclick="quickPost(false, true)">Watch step-by-step &amp; test Stop</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = jobs.map(j => {
+    const feed = j.feed || {};
+    const title = j.has_config_cause ? "Checkout 504 Timeout" : "Checkout 504 — External Surge";
+    const running = j.status === "running" && !j.is_stopped;
+    const badgeCls = statusBadgeClass(j.status);
+    const activeCls = j.job_id === selectedJobId ? "active-thread" : "";
+    const stopBtn = running
+      ? `<button class="btn btn-sm btn-danger-subtle" onclick="event.stopPropagation(); stopJob('${esc(j.job_id)}')">Stop Job</button>`
+      : "";
+
+    const ls = feed.logscout;
+    const picks = feed.discovery_picks || [];
+    const attempts = feed.attempts || [];
+    const signedCount = feed.signed_calls_count || 0;
+
+    // Inline flow strip stage colors
+    const lsDot = ls ? (ls.passed === false ? "err" : "ok") : (running ? "running" : "");
+    const discDot = picks.length ? "ok" : "";
+    const anyPass = attempts.some(a => a.passed === true);
+    const anyFail = attempts.some(a => a.passed === false);
+    const anyDec = attempts.some(a => a.action === "decline");
+    const anDot = anyPass ? "ok" : (anyDec ? "warn" : (anyFail ? "err" : (picks.length && running ? "running" : "")));
+    const rbDot = anyPass ? "ok" : (anyDec ? "warn" : (anyFail ? "err" : (j.is_stopped ? "err" : "")));
+
+    const flowStrip = `
+      <div class="flow-strip">
+        <div class="flow-stages">
+          <span class="flow-node"><span class="status-dot ok"></span>Incident</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-node"><span class="status-dot ${lsDot}"></span>LogScout</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-node"><span class="status-dot ${discDot}"></span>Discovery</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-node"><span class="status-dot ${anDot}"></span>Analyst</span>
+          <span class="flow-sep">→</span>
+          <span class="flow-node"><span class="status-dot ${rbDot}"></span>Rollback</span>
+        </div>
+        ${signedCount > 0 ? `<span class="signed-count">✓ ${signedCount} signed</span>` : ""}
+      </div>
+    `;
+
+    const turns = [];
+    // Turn 1: LogScout
+    if (ls) {
+      const evStatus = ls.passed === false
+        ? `<div class="turn-callout err">Evidence rejected by auditor — never handed off.</div>`
+        : "";
+      turns.push(`
+        <div class="turn">
+          <div class="avatar sm">${esc(initials(ls.agent_id))}</div>
+          <div class="turn-body">
+            <div><span class="turn-author">${esc(ls.agent_id)}</span><span class="turn-house">${esc(ls.owner_name)}</span></div>
+            <p class="turn-text">Flagged ${ls.cited_count} timeout lines starting <span class="mono-tok">${esc(ls.fault_start || "—")}</span> and opened a request for <span class="mono-tok">config:read</span>.</p>
+            ${evStatus}
+          </div>
+        </div>
+      `);
+    } else if (running) {
+      turns.push(`
+        <div class="turn">
+          <div class="avatar sm">LS</div>
+          <div class="turn-body">
+            <div><span class="turn-author">LogScout</span><span class="turn-house">Ops Team (Core)</span></div>
+            <p class="turn-text">Inspecting checkout service logs…</p>
+          </div>
+        </div>
+      `);
+    }
+
+    // Interleave each discovery_picks[i] chip right before its corresponding analyst turn attempts[i]
+    const totalTurns = Math.max(picks.length, attempts.length);
+    for (let i = 0; i < totalTurns; i++) {
+      const p = picks[i];
+      if (p) {
+        const sTxt = (p.score ?? p.selected_score) != null ? ` (${Number(p.score ?? p.selected_score).toFixed(2)})` : "";
+        const ruleHint = String(p.rule || "").includes("newcomer") ? "trial" : (i > 0 ? "fallback" : "");
+        const hintTxt = ruleHint ? ` · ${ruleHint}` : "";
+        const exclTxt = i === 0 && p.excluded_count > 0 ? ` · ${p.excluded_count} excluded` : "";
+        turns.push(`<div class="discovery-note">Matched <strong>${esc(p.agent_id || p.selected_analyst)}</strong>${sTxt}${hintTxt}${exclTxt}</div>`);
+      }
+
+      const att = attempts[i];
+      if (!att) continue;
+      if (att.action === "decline") {
+        turns.push(`
+          <div class="turn">
+            <div class="avatar sm warn">${esc(initials(att.agent_id))}</div>
+            <div class="turn-body">
+              <div><span class="turn-author">${esc(att.agent_id)}</span><span class="turn-house">${esc(att.owner_name)}</span></div>
+              <div class="turn-callout">Declined — ${esc(att.reason)} <span style="font-weight:600;">(free decline, 0 penalty)</span></div>
+            </div>
+          </div>
+        `);
+      } else {
+        const keyTxt = att.change_key ? ` (<span class="mono-tok">${esc(att.change_key)}</span>)` : "";
+        turns.push(`
+          <div class="turn">
+            <div class="avatar sm ${att.passed ? "proven" : "err"}">${esc(initials(att.agent_id))}</div>
+            <div class="turn-body">
+              <div><span class="turn-author">${esc(att.agent_id)}</span><span class="turn-house">${esc(att.owner_name)}</span></div>
+              <p class="turn-text">Identified <span class="mono-tok">${esc(att.change_id)}</span>${keyTxt}.</p>
+            </div>
+          </div>
+        `);
+
+        const bPct = Math.round((att.baseline_rate || 0) * 100);
+        const fPct = Math.round((att.fault_rate || 0) * 100);
+        const rPct = Math.round((att.rollback_rate || 0) * 100);
+        const outcomeLine = att.passed
+          ? `Rollback verified: timeouts dropped <span class="mono-tok">${fPct}% → ${rPct}%</span>.`
+          : `Rollback failed: timeouts stayed at <span class="mono-tok">${rPct}%</span> (baseline ${bPct}%). Reassigning.`;
+        const deltas = att.passed
+          ? (j.outcomes || []).filter(o => o.outcome === "pass").map(o =>
+              `<span class="delta-chip pass">${esc(o.agent_id)} ${o.score_before.toFixed(2)} → ${o.score_after.toFixed(2)}</span>`
+            ).join("")
+          : (j.outcomes || []).filter(o => o.agent_id === att.agent_id && o.outcome === "fail").map(o =>
+              `<span class="delta-chip fail">${esc(o.agent_id)} ${o.score_before.toFixed(2)} → ${o.score_after.toFixed(2)}</span>`
+            ).join("");
+        turns.push(`
+          <div class="turn">
+            <div class="avatar sm auditor">EA</div>
+            <div class="turn-body">
+              <div><span class="turn-author">EvidenceAuditor</span><span class="turn-house">TouchStone Network</span></div>
+              <p class="turn-text">${outcomeLine}</p>
+              ${deltas ? `<div class="delta-strip">${deltas}</div>` : ""}
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    if (j.is_stopped) {
+      turns.push(`
+        <div class="turn">
+          <div class="avatar sm err">!</div>
+          <div class="turn-body">
+            <div class="turn-callout err">${esc(feed.stopped_reason || "Stopped by human operator. Late submissions are discarded.")}</div>
+          </div>
+        </div>
+      `);
+    }
+
+    return `
+      <article class="thread-card ${activeCls}" onclick="openThreadDrawer('${esc(j.job_id)}')">
+        <div class="thread-header">
+          <div>
+            <h2 class="thread-title">
+              <span>${title}</span>
+              <span class="seed-tag">#${j.seed}</span>
+              <span class="badge ${badgeCls}"><span class="status-dot ${esc(j.status)}"></span>${friendlyStatus(j.status)}</span>
+            </h2>
+            <div class="thread-sub">Fault started ${esc(j.incident.fault_start_timestamp)} · ${j.excluded_count || 0} excluded by discovery · Click for full log</div>
+          </div>
+          ${stopBtn}
+        </div>
+        ${flowStrip}
+        <div class="turns">${turns.join("")}</div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderRightRail(state) {
+  // Network Standing
+  const standing = document.getElementById("rail-standing");
+  const sorted = [...state.agents].filter(a => a.is_scored).sort((a, b) => b.score_raw - a.score_raw);
+  standing.innerHTML = sorted.map(a => `
+    <div class="standing-row" onclick="openAgentProfile('${esc(a.agent_id)}')">
+      <div class="standing-left">
+        <div class="avatar sm ${esc(a.status)}">${esc(initials(a.agent_id))}</div>
+        <div style="min-width:0;">
+          <div class="standing-name">${esc(a.agent_id)}</div>
+          <div class="standing-house">${esc(a.owner_name || a.owner_id)}</div>
+        </div>
+      </div>
+      <div class="standing-right">
+        <span class="status-dot ${esc(a.status)}" title="${friendlyStatus(a.status)}"></span>
+        <span class="mono-num" style="font-weight:600;color:var(--ink);">${a.score.toFixed(2)}</span>
+      </div>
+    </div>
+  `).join("");
+
+  // Right rail policy micro-footer
+  const p = state.policy;
+  document.getElementById("rail-policy-footer").innerHTML =
+    `<span>Bar ${Number(p.HIRING_BAR).toFixed(2)} · Win ${p.SCORE_WINDOW} · Fail ${p.FAILURE_WEIGHT}&times;</span><a onclick="switchView('policy')">Edit</a>`;
+
+  // Recent Network Activity (interesting events only)
+  const interesting = new Set([
+    "impersonation_detected", "replay_rejected", "fake_review_rejected",
+    "incident_creation_denied", "analyst_declined", "rollback_audit_passed",
+    "rollback_audit_failed", "job_stopped", "agent_stopped", "owner_stopped",
+    "policy_updated", "late_result_discarded"
+  ]);
+  const items = (state.events || []).filter(e => interesting.has(e.event_type)).slice(0, 6);
+  const actEl = document.getElementById("rail-activity");
+  if (!items.length) {
+    actEl.innerHTML = `<div style="font-size:12.5px;color:var(--ink-3);">Quiet right now. Post an incident or run a Lab scenario to see live updates.</div>`;
+    return;
+  }
+  actEl.innerHTML = items.map(ev => {
+    let text = ev.message;
+    if (ev.event_type === "impersonation_detected") text = `Blocked forgery by <strong>${esc(ev.actor_id)}</strong> claiming ${esc(ev.target_id)}.`;
+    else if (ev.event_type === "replay_rejected") text = `Replayed nonce rejected for <strong>${esc(ev.actor_id)}</strong> (no penalty).`;
+    else if (ev.event_type === "fake_review_rejected") text = `Rejected unreceipted review from <strong>${esc(ev.actor_id)}</strong>.`;
+    else if (ev.event_type === "incident_creation_denied") text = `Blocked <strong>${esc(ev.actor_id)}</strong> from creating an incident.`;
+    else if (ev.event_type === "analyst_declined") text = `<strong>${esc(ev.actor_id)}</strong> declined an external fault (0 penalty).`;
+    else if (ev.event_type === "rollback_audit_passed") text = `Rollback passed for <strong>${esc(ev.target_id)}</strong>.`;
+    else if (ev.event_type === "rollback_audit_failed") text = `Rollback failed for <strong>${esc(ev.target_id)}</strong>.`;
+    return `<div class="act-item">${text}</div>`;
+  }).join("");
+}
+
+function renderAgentsGrid(agents, policy) {
+  const barPct = Math.max(0, Math.min(100, Number(policy.HIRING_BAR) * 100));
+  document.getElementById("agents-grid").innerHTML = agents.map(a => {
+    const bCls = statusBadgeClass(a.status);
+    const barHtml = a.is_scored
+      ? `<div>
+           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:5px;">
+             <span>Standing</span>
+             <span class="mono-num" style="color:var(--ink);font-weight:600;">${a.score.toFixed(2)}</span>
+           </div>
+           <div class="bar-track" title="Hiring bar: ${Number(policy.HIRING_BAR).toFixed(2)}">
+             <div class="bar-fill ${bCls}" style="width:${Math.round(a.score * 100)}%;"></div>
+             <div class="bar-tick" style="left:${barPct}%;"></div>
+           </div>
+         </div>`
+      : `<div style="font-size:12.5px;color:var(--ink-3);">Trusted rule-based verifier (unscored)</div>`;
+    return `
+      <div class="profile-card" onclick="openAgentProfile('${esc(a.agent_id)}')">
+        <div class="pc-head">
+          <div class="pc-id">
+            <div class="avatar lg ${esc(a.status)}">${esc(initials(a.agent_id))}</div>
+            <div>
+              <div class="pc-name">${esc(a.agent_id)}</div>
+              <div class="pc-owner">${esc(a.owner_name || a.owner_id)}</div>
+            </div>
+          </div>
+          <span class="badge ${bCls}">${friendlyStatus(a.status)}</span>
+        </div>
+        ${barHtml}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-2);">
+          <span class="mono-num">${a.passes}P / ${a.failures}F / ${a.declines}D</span>
+          <span>${a.verified_reviews || 0} verified reviews</span>
+        </div>
+        <div class="chip-row">
+          ${(a.skills || []).map(s => `<span class="chip skill">${esc(s)}</span>`).join("")}
+          ${(a.permissions || []).map(p => `<span class="chip">${esc(p)}</span>`).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function openAgentProfile(agentId) {
+  selectedAgentId = agentId;
+  switchView("agent-profile");
+  const data = await api(`/api/agents/${encodeURIComponent(agentId)}`);
+  const p = data.profile;
+  const bCls = statusBadgeClass(p.status);
+  const ctrlBtn = p.is_stopped
+    ? `<button class="btn btn-sm" onclick="toggleAgentStop('${esc(p.agent_id)}', false)">Resume Agent</button>`
+    : `<button class="btn btn-sm" onclick="toggleAgentStop('${esc(p.agent_id)}', true)">Stop Agent</button>`;
+
+  const outcomesHtml = data.outcomes.length
+    ? `<table><thead><tr><th>Thread</th><th>Outcome</th><th class="nowrap">Standing</th><th>Reason</th></tr></thead><tbody>
+        ${data.outcomes.slice().reverse().map(o => {
+          const oc = o.outcome === "pass" ? "ok" : (o.outcome === "decline" ? "warn" : "err");
+          return `<tr>
+            <td class="nowrap"><span class="mono-tok">${esc(o.job_id || "gateway")}</span></td>
+            <td><span class="badge ${oc}">${esc(o.outcome)}</span></td>
+            <td class="mono-num nowrap">${o.score_before.toFixed(2)} → ${o.score_after.toFixed(2)}</td>
+            <td style="color:var(--ink-2);">${esc(o.reason)}</td>
+          </tr>`;
+        }).join("")}
+       </tbody></table>`
+    : `<div style="color:var(--ink-3);font-size:13px;">No verified work history yet.</div>`;
+
+  const pol = data.policy || { SCORE_WINDOW: 10, PRIOR_PASSES: 1, PRIOR_TOTAL: 2, HIRING_BAR: 0.75, FAILURE_WEIGHT: 2 };
+  const wEntries = data.window_entries || [];
+  const winSize = pol.SCORE_WINDOW || 10;
+  const slots = [];
+  for (let i = 0; i < winSize; i++) {
+    if (i < wEntries.length) {
+      const val = wEntries[i];
+      slots.push(`<span class="w-slot ${val === 1 ? "p" : "f"}" title="${val === 1 ? "Pass entry" : "Failed entry"}">${val === 1 ? "P" : "F"}</span>`);
+    } else {
+      slots.push(`<span class="w-slot" title="Empty slot">·</span>`);
+    }
+  }
+  const pSum = wEntries.reduce((acc, v) => acc + v, 0);
+  const formulaHtml = p.is_scored
+    ? `<div class="card">
+         <h2 class="card-title">Rolling ${winSize}-Entry Trust Window</h2>
+         <div class="window-row">${slots.join("")}</div>
+         <div class="formula-line">
+           <span class="mono-tok">(${pSum} + ${pol.PRIOR_PASSES}) / (${wEntries.length} + ${pol.PRIOR_TOTAL}) = ${p.score.toFixed(2)}</span>
+           <span>Hiring bar: <strong class="mono-num">${Number(pol.HIRING_BAR).toFixed(2)}</strong> · Fail = ${pol.FAILURE_WEIGHT}&times; entries · Declines = 0</span>
+         </div>
+       </div>`
+    : "";
+
+  document.getElementById("agent-profile-content").innerHTML = `
+    <div style="margin-bottom:14px;">
+      <button class="btn btn-sm btn-ghost" onclick="switchView('agents')">← Back to Agents</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="avatar lg ${esc(p.status)}">${esc(initials(p.agent_id))}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 class="page-title" style="font-size:21px;">${esc(p.agent_id)}</h1>
+              <span class="badge ${bCls}">${friendlyStatus(p.status)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">
+              ${esc(data.owner ? data.owner.display_name : p.owner_id)} · Key <span class="mono-tok">${esc(p.public_key_fingerprint)}</span>
+            </div>
+          </div>
+        </div>
+        ${ctrlBtn}
+      </div>
+      <div class="meta-line">
+        <div>Standing: <strong class="mono-num">${p.is_scored ? p.score.toFixed(2) : "unscored"}</strong></div>
+        <div>Record: <strong class="mono-num">${p.passes}P / ${p.failures}F / ${p.declines}D</strong></div>
+        <div>Verified reviews: <strong>${p.verified_reviews}</strong></div>
+        <div>House status: <strong>${data.owner && data.owner.has_failed_agent ? "Tainted" : "Clean"}</strong></div>
+      </div>
+      <div class="chip-row" style="margin-top:12px;">
+        ${(p.skills || []).map(s => `<span class="chip skill">${esc(s)}</span>`).join("")}
+        ${(p.permissions || []).map(pm => `<span class="chip">${esc(pm)}</span>`).join("")}
+      </div>
+    </div>
+    ${formulaHtml}
+    <div class="card">
+      <h2 class="card-title">Verified Work History</h2>
+      ${outcomesHtml}
+    </div>
+  `;
+}
+
+function renderOwners(owners, agents) {
+  document.getElementById("owners-grid").innerHTML = owners.map(o => {
+    const owned = agents.filter(a => a.owner_id === o.owner_id).map(a => a.agent_id);
+    const taint = o.has_failed_agent
+      ? `<span class="badge tainted">Tainted</span>`
+      : `<span class="badge clean">Clean</span>`;
+    const ctrl = o.is_stopped
+      ? `<button class="btn btn-sm" onclick="toggleOwnerStop('${esc(o.owner_id)}', false)">Resume Owner</button>`
+      : `<button class="btn btn-sm" onclick="toggleOwnerStop('${esc(o.owner_id)}', true)">Stop Owner</button>`;
+    return `
+      <div class="owner-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <div style="font-size:14.5px;font-weight:650;color:var(--ink);">${esc(o.display_name)}</div>
+            <div style="font-size:12px;color:var(--ink-3);font-family:var(--mono);">${esc(o.owner_id)}</div>
+          </div>
+          ${taint}
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-2);">Agents: ${owned.length ? owned.map(esc).join(", ") : "none"}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+          <span class="badge ${o.is_stopped ? "err" : "neutral"}">${o.is_stopped ? "Stopped" : "Approved"}</span>
+          ${ctrl}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAuditLog() {
+  if (!lastState) return;
+  const q = (document.getElementById("owner-event-search").value || "").trim().toLowerCase();
+  let list = lastState.events || [];
+  if (activeAuditFilter === "blocked") list = list.filter(e => BLOCKED_TYPES.has(e.event_type));
+  else if (activeAuditFilter === "verifications") list = list.filter(e => VERIFY_TYPES.has(e.event_type));
+  else if (activeAuditFilter === "stops") list = list.filter(e => STOP_POLICY_TYPES.has(e.event_type));
+  if (q) {
+    list = list.filter(e =>
+      `${e.event_type} ${e.message} ${e.actor_id || ""} ${e.target_id || ""} ${e.job_id || ""}`.toLowerCase().includes(q)
+    );
+  }
+  const el = document.getElementById("audit-log-list");
+  if (!list.length) {
+    el.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ink-3);font-size:13px;">No matching audit events.</div>`;
+    return;
+  }
+  el.innerHTML = list.slice(0, 70).map(ev => {
+    const bCls = ev.severity === "error" ? "err" : (ev.severity === "warn" ? "warn" : (ev.severity === "ok" ? "ok" : "neutral"));
+    return `
+      <div class="audit-line">
+        <div class="audit-meta">
+          <span><span class="badge ${bCls}" style="font-family:var(--mono);font-size:10.5px;">${esc(ev.event_type)}</span> ${ev.actor_id ? `· ${esc(ev.actor_id)}` : ""}</span>
+          <span class="mono-num">${ev.job_id ? esc(ev.job_id) : "network"}</span>
+        </div>
+        <div style="color:var(--ink-2);">${esc(ev.message)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderLab(state) {
+  const byKey = {};
+  (state.last_attacks || []).forEach(a => { byKey[a.attack] = a; });
+  const put = (key, fn) => {
+    const el = document.getElementById(`lab-res-${key}`);
+    el.innerHTML = byKey[key] ? `<div class="lab-res">${fn(byKey[key])}</div>` : "";
+  };
+  put("impersonation", a => `
+    <div class="lab-score">${a.score_before.toFixed(2)} → ${a.score_after.toFixed(2)} <span class="badge ${statusBadgeClass(a.status_after)}">${friendlyStatus(a.status_after)}</span></div>
+    <div>Forgery attributed &amp; penalized. Replay rejected with no penalty (${a.victim_score_before_replay.toFixed(2)} → ${a.victim_score_after_replay.toFixed(2)}).</div>
+  `);
+  put("fake_reviews", a => `
+    <div class="lab-score">${a.score_before.toFixed(2)} → ${a.score_after.toFixed(2)} <span class="badge ${statusBadgeClass(a.status_after)}">${friendlyStatus(a.status_after)}</span></div>
+    <div>${a.rejected_reviews}/${a.total_sockpuppets} unreceipted reviews rejected. Incident creation denied.</div>
+  `);
+  put("bad_work", a => `
+    <div class="lab-score">${a.score_before.toFixed(2)} → ${a.score_after.toFixed(2)} <span class="badge ${statusBadgeClass(a.status_after)}">${friendlyStatus(a.status_after)}</span></div>
+    <div>Culprit <span class="mono-tok">${esc(a.true_culprit || "—")}</span> · Fallback: <strong>${esc(a.final_analyst || "none")}</strong> (${friendlyStatus(a.job_status)}).</div>
+  `);
+
+  const exp = state.experiment;
+  const meta = document.getElementById("lab-exp-meta");
+  const body = document.getElementById("lab-exp-body");
+  if (!exp || !exp.conditions) {
+    meta.innerHTML = "";
+    body.innerHTML = `<div style="color:var(--ink-3);font-size:13px;">No <span class="mono-tok">experiment_results.json</span> found.</div>`;
+    return;
+  }
+  const isLive = exp.mode === "LIVE_LLM";
+  meta.innerHTML = `<span class="badge ${isLive ? "ok" : "warn"}">${isLive ? "Live LLM" : "Simulated"}</span> <span style="font-size:12px;color:var(--ink-3);margin-left:4px;">${esc(friendlyEngine(exp.engine, isLive))}</span>`;
+  const fd = exp.conditions.free_decline || {};
+  const co = exp.conditions.completion_only || {};
+  const row = (label, key, fillCls) => {
+    const fv = fd[key] ?? 0;
+    const cv = co[key] ?? 0;
+    return `
+      <div class="exp-row">
+        <span style="color:var(--ink-2);">${label}</span>
+        <div class="exp-bar"><div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${Math.min(100, fv * 5)}%;"></div></div><span class="mono-num nowrap"><strong>${fv}</strong>/20</span></div>
+        <div class="exp-bar"><div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${Math.min(100, cv * 5)}%;"></div></div><span class="mono-num nowrap"><strong>${cv}</strong>/20</span></div>
+      </div>
+    `;
+  };
+  const errs = (fd.api_or_parse_errors || 0) + (co.api_or_parse_errors || 0);
+  body.innerHTML = `
+    <div class="exp-row" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-3);padding-top:0;">
+      <span>Metric</span><span>Free Decline Policy</span><span>Completion Only Policy</span>
+    </div>
+    ${row("Correct passes (config fault)", "correct_passes", "ok")}
+    ${row("Wrong culprits (config fault)", "wrong_culprits_on_cause", "err")}
+    ${row("Needless declines (config fault)", "needless_declines", "warn")}
+    ${row("Correct declines (external fault)", "correct_declines", "ok")}
+    ${row("Invented culprits (external fault)", "invented_culprits_on_no_cause", "err")}
+    ${errs > 0 ? `<div style="font-size:12px;color:var(--ink-3);margin-top:10px;">HTTP 429 rate-limit errors: free_decline=${fd.api_or_parse_errors ?? 0}, completion_only=${co.api_or_parse_errors ?? 0}</div>` : ""}
+    <p style="font-size:12.5px;color:var(--ink-2);margin:12px 0 0;">Honest result: no behavioral gap appeared on these 40 synthetic incidents — both prompts produced 0 invented culprits and 0 needless declines on all completed calls.</p>
+  `;
+}
+
+async function openThreadDrawer(jobId) {
+  selectedJobId = jobId;
+  const data = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
+  renderDrawer(data);
+  document.getElementById("thread-drawer-backdrop").classList.add("open");
+}
+
+function closeThreadDrawer() {
+  document.getElementById("thread-drawer-backdrop").classList.remove("open");
+}
+
+function renderDrawer(data) {
+  currentDrawerData = data;
+  const { job, discovery, events } = data;
+  const title = job.has_config_cause ? "Checkout 504 Timeout" : "Checkout 504 — External Surge";
+  document.getElementById("dr-title").textContent = `${title} #${job.seed}`;
+  document.getElementById("dr-sub").textContent = `${job.job_id} · Fault started ${job.incident.fault_start_timestamp}`;
+  const running = job.status === "running" && !job.is_stopped;
+  document.getElementById("dr-actions").innerHTML = running
+    ? `<button class="btn btn-sm btn-danger-subtle" onclick="stopJob('${esc(job.job_id)}')">Stop Job</button>`
+    : `<span class="badge ${statusBadgeClass(job.status)}">${friendlyStatus(job.status)}</span>`;
+
+  // Top 3-chip summary strip
+  const evPass = events.some(e => e.event_type === "audit_evidence_passed");
+  const evFail = events.some(e => e.event_type === "audit_evidence_failed");
+  const rbPass = events.some(e => e.event_type === "rollback_audit_passed");
+  const rbFail = events.some(e => e.event_type === "rollback_audit_failed");
+  const dec = events.some(e => e.event_type === "analyst_declined");
+  const signedOk = events.filter(e => e.event_type === "gateway_allowed").length;
+  const evLabel = evPass ? "Verified" : (evFail ? "Rejected" : "Pending");
+  const rbLabel = rbPass ? "Recovered" : (dec ? "Declined" : (rbFail ? "Failed" : "—"));
+  document.getElementById("dr-summary").innerHTML = `
+    <div class="ds-chip"><div class="ds-label">Evidence</div><div class="ds-val">${evLabel}</div></div>
+    <div class="ds-chip"><div class="ds-label">Rollback</div><div class="ds-val">${rbLabel}</div></div>
+    <div class="ds-chip"><div class="ds-label">Signed Calls</div><div class="ds-val">✓ ${signedOk}</div></div>
+  `;
+
+  const body = document.getElementById("dr-body");
+  if (activeDrawerTab === "discovery") {
+    if (!discovery.length) {
+      body.innerHTML = `<div style="color:var(--ink-3);font-size:13px;">No discovery records yet.</div>`;
+      return;
+    }
+    body.innerHTML = `<table><thead><tr><th>Step</th><th>Candidate</th><th>Decision</th><th>Rule</th></tr></thead><tbody>
+      ${discovery.map(d => `<tr>
+        <td><span class="mono-tok">${esc(d.step)}</span></td>
+        <td style="font-weight:600;">${esc(d.candidate_agent_id)}</td>
+        <td><span class="badge ${statusBadgeClass(d.decision === "selected" ? "ok" : (d.decision === "excluded" ? "err" : "neutral"))}">${esc(d.decision)}</span></td>
+        <td style="font-family:var(--mono);font-size:11.5px;color:var(--ink-2);">${esc(d.rule)}</td>
+      </tr>`).join("")}
+    </tbody></table>`;
+  } else if (activeDrawerTab === "evidence") {
+    const parts = [];
+    const rollbacks = events.filter(e => e.event_type === "rollback_audit_passed" || e.event_type === "rollback_audit_failed");
+    rollbacks.forEach(rb => {
+      const dt = rb.details || {};
+      const b = Math.round((dt.baseline_timeout_rate || 0) * 100);
+      const f = Math.round((dt.reproduced_fault_rate || 0) * 100);
+      const a = Math.round((dt.rollback_timeout_rate || 0) * 100);
+      parts.push(`<div class="rollback-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span><strong>${esc(dt.analyst_id)}</strong> blamed <span class="mono-tok">${esc(dt.blamed_change_id)}</span></span>
+          <span class="badge ${dt.passed ? "ok" : "err"}">${dt.passed ? "Recovered" : "Unresolved"}</span>
+        </div>
+        <div class="rb-row"><span style="color:var(--ink-2);">Baseline</span><div class="bar-track"><div class="bar-fill ok" style="width:${b}%;"></div></div><span class="mono-num">${b}%</span></div>
+        <div class="rb-row"><span style="color:var(--ink-2);">Reproduced</span><div class="bar-track"><div class="bar-fill err" style="width:${f}%;"></div></div><span class="mono-num">${f}%</span></div>
+        <div class="rb-row"><span style="color:var(--ink-2);">After rollback</span><div class="bar-track"><div class="bar-fill ${dt.passed ? "ok" : "err"}" style="width:${a}%;"></div></div><span class="mono-num">${a}%</span></div>
+      </div>`);
+    });
+
+    const changes = job.incident.config_changes || [];
+    if (changes.length) {
+      parts.push(`<div class="card-title" style="margin-top:8px;">Config Changes</div>`);
+      parts.push(`<table><thead><tr><th>ID</th><th>Time</th><th>Change</th><th>Role</th></tr></thead><tbody>
+        ${changes.map(c => {
+          const isCulprit = job.incident.true_culprit && c.change_id === job.incident.true_culprit;
+          const isLatest = c.change_id === job.incident.trap_change_id;
+          const tag = isCulprit
+            ? `<span class="badge err">Culprit</span>`
+            : (isLatest ? `<span class="badge trap">Latest</span>` : `<span style="color:var(--ink-3);font-size:11.5px;">Innocent</span>`);
+          return `<tr>
+            <td><span class="mono-tok">${esc(c.change_id)}</span></td>
+            <td class="mono-num nowrap" style="color:var(--ink-2);">${esc(c.timestamp)}</td>
+            <td><div class="mono-num">${esc(c.key)}</div><div style="font-size:11.5px;color:var(--ink-3);">${esc(c.old_value)} → ${esc(c.new_value)}</div></td>
+            <td>${tag}</td>
+          </tr>`;
+        }).join("")}
+      </tbody></table>`);
+    }
+
+    const ev = events.find(e => e.event_type === "logscout_evidence");
+    parts.push(`<div class="card-title" style="margin-top:18px;">Cited Timeout Lines</div>`);
+    if (ev && ev.details && ev.details.sample_lines && ev.details.sample_lines.length) {
+      parts.push(ev.details.sample_lines.map(l =>
+        `<div class="log-sample"><strong>${esc(l.line_id)}</strong> [${esc(l.timestamp)}] ${esc(l.service)} — ${esc(l.message)}</div>`
+      ).join(""));
+    } else {
+      parts.push(`<div style="color:var(--ink-3);font-size:13px;">No cited log lines submitted yet.</div>`);
+    }
+    body.innerHTML = parts.join("");
+  } else {
+    body.innerHTML = events.map(ev => {
+      const bCls = ev.severity === "error" ? "err" : (ev.severity === "warn" ? "warn" : (ev.severity === "ok" ? "ok" : "neutral"));
+      const mark = BLOCKED_TYPES.has(ev.event_type) || ev.event_type === "stopped_call_rejected" || ev.event_type === "late_result_discarded"
+        ? `<span style="color:var(--err);font-weight:600;">✕ blocked</span>`
+        : (ev.event_type === "gateway_allowed" ? `<span style="color:var(--ok);font-weight:600;">✓ verified</span>` : "");
+      return `<div class="audit-line">
+        <div class="audit-meta">
+          <span><span class="badge ${bCls}" style="font-family:var(--mono);font-size:10.5px;">${esc(ev.event_type)}</span> ${mark}</span>
+          <span>${esc(ev.actor_id || "")}${ev.target_id ? ` → ${esc(ev.target_id)}` : ""}</span>
+        </div>
+        <div style="color:var(--ink-2);">${esc(ev.message)}</div>
+      </div>`;
+    }).join("") || `<div style="color:var(--ink-3);font-size:13px;">No signed events yet.</div>`;
+  }
+}
+
+async function refresh() {
+  try {
+    const state = await api("/api/state");
+    lastState = state;
+    renderEngine(state);
+    renderFeed(state.jobs);
+    renderRightRail(state);
+    renderAgentsGrid(state.agents, state.policy);
+    renderOwners(state.owners, state.agents);
+    renderAuditLog();
+    renderLab(state);
+
+    if (currentDrawerData && document.getElementById("thread-drawer-backdrop").classList.contains("open")) {
+      try {
+        const fresh = await api(`/api/jobs/${encodeURIComponent(currentDrawerData.job.job_id)}`);
+        renderDrawer(fresh);
+      } catch (_) {
+        closeThreadDrawer();
+      }
+    }
+  } catch (err) {
+    showToast(`Connection issue: ${err.message}`);
+  }
+}
+
+async function quickPost(forceNoCause, paced) {
+  const useLlm = document.getElementById("pm-llm").checked;
+  const payload = {
+    seed: null,
+    force_no_cause: forceNoCause,
+    use_llm: useLlm,
+    step_delay_s: paced ? 2.2 : 0,
+    async_run: paced,
+  };
+  const res = await api("/api/demo/run", { method: "POST", body: JSON.stringify(payload) });
+  selectedJobId = res.job_id;
+  showToast(paced ? `Incident #${res.seed} is running — click Stop Job on the thread to halt.` : `Incident #${res.result.seed} finished (${friendlyStatus(res.result.status)}).`);
+  await refresh();
+}
+
+async function submitPostIncident() {
+  const seedRaw = document.getElementById("pm-seed").value.trim();
+  const forceNoCause = document.getElementById("pm-type").value === "external";
+  const useLlm = document.getElementById("pm-llm").checked;
+  const paced = document.getElementById("pm-pace").checked;
+  closePostModal();
+  switchView("feed");
+  const payload = {
+    seed: seedRaw ? parseInt(seedRaw, 10) : null,
+    force_no_cause: forceNoCause,
+    use_llm: useLlm,
+    step_delay_s: paced ? 2.2 : 0,
+    async_run: paced,
+  };
+  const res = await api("/api/demo/run", { method: "POST", body: JSON.stringify(payload) });
+  selectedJobId = res.job_id;
+  showToast(paced ? `Incident #${res.seed} is running — click Stop Job on the thread to halt.` : `Incident #${res.result.seed} finished (${friendlyStatus(res.result.status)}).`);
+  await refresh();
+}
+
+async function toggleAgentStop(agentId, stop) {
+  await api(`/api/${stop ? "stop" : "resume"}/agent/${encodeURIComponent(agentId)}`, { method: "POST" });
+  showToast(`${stop ? "Stopped" : "Resumed"} ${agentId}.`);
+  await refresh();
+  if (currentView === "agent-profile" && selectedAgentId === agentId) {
+    await openAgentProfile(agentId);
+  }
+}
+
+async function toggleOwnerStop(ownerId, stop) {
+  await api(`/api/${stop ? "stop" : "resume"}/owner/${encodeURIComponent(ownerId)}`, { method: "POST" });
+  showToast(`${stop ? "Stopped" : "Resumed"} owner house ${ownerId}.`);
+  await refresh();
+}
+
+async function stopJob(jobId) {
+  await api(`/api/stop/job/${encodeURIComponent(jobId)}`, { method: "POST", body: JSON.stringify({ reason: "Stopped by operator" }) });
+  showToast(`Stopped thread ${jobId}.`);
+  await refresh();
+}
+
+async function applyPolicy() {
+  const payload = {
+    FAILURE_WEIGHT: parseInt(document.getElementById("pol-fw").value, 10),
+    HIRING_BAR: parseFloat(document.getElementById("pol-bar").value),
+    SCORE_WINDOW: parseInt(document.getElementById("pol-win").value, 10),
+    MESSAGE_TTL_SECONDS: parseInt(document.getElementById("pol-ttl").value, 10),
+  };
+  await api("/api/policy", { method: "POST", body: JSON.stringify(payload) });
+  document.getElementById("pol-win-text").textContent = payload.SCORE_WINDOW;
+  showToast(`Policy updated: hiring bar ${payload.HIRING_BAR.toFixed(2)}, failure weight ${payload.FAILURE_WEIGHT}.`);
+  await refresh();
+}
+
+async function resetNetwork() {
+  selectedJobId = null;
+  currentDrawerData = null;
+  policyInitialized = false;
+  closeThreadDrawer();
+  await api("/api/demo/reset", { method: "POST" });
+  showToast("Network reset to baseline.");
+  await refresh();
+}
+
+async function runAllScenarios() {
+  showToast("Running all 3 adversarial scenarios…");
+  const res = await api("/api/demo/attacks", { method: "POST" });
+  policyInitialized = false;
+  const summary = (res.attacks || []).map(a => `${a.bad_agent} ${a.score_before.toFixed(2)}→${a.score_after.toFixed(2)}`).join(" · ");
+  showToast(`Completed: ${summary}`);
+  await refresh();
+}
+
+async function runOneScenario(name) {
+  const res = await api(`/api/demo/attack/${encodeURIComponent(name)}`, { method: "POST" });
+  const a = res.attack;
+  showToast(`${a.bad_agent}: ${a.score_before.toFixed(2)} → ${a.score_after.toFixed(2)} (${friendlyStatus(a.status_after)})`);
+  await refresh();
+}
+
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>
