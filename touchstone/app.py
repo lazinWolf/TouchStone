@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
+import time
 import uuid
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +51,32 @@ _orchestrator = Orchestrator(_store, _registry)
 _last_attack_results: list[dict[str, Any]] = []
 _seed_counter = 42
 _state_lock = threading.Lock()
+_llm_call_timestamps: deque[float] = deque()
+_LLM_MAX_PER_HOUR = int(os.getenv("TOUCHSTONE_LLM_MAX_PER_HOUR", "30"))
+
+
+def _consume_llm_quota(job_id: str) -> bool:
+    """Allow up to TOUCHSTONE_LLM_MAX_PER_HOUR live LLM runs per rolling hour.
+
+    Persistent across /api/demo/reset so public visitors cannot bypass it.
+    """
+    now = time.monotonic()
+    cutoff = now - 3600.0
+    with _state_lock:
+        while _llm_call_timestamps and _llm_call_timestamps[0] < cutoff:
+            _llm_call_timestamps.popleft()
+        if len(_llm_call_timestamps) >= _LLM_MAX_PER_HOUR:
+            _store.log_event(
+                "llm_rate_limited",
+                f"Live LLM hourly limit ({_LLM_MAX_PER_HOUR}/hr) reached; running {job_id} in offline rule-based mode",
+                job_id=job_id,
+                actor_id="system",
+                severity="warn",
+                details={"limit_per_hour": _LLM_MAX_PER_HOUR},
+            )
+            return False
+        _llm_call_timestamps.append(now)
+        return True
 
 
 class RunDemoRequest(BaseModel):
@@ -245,6 +274,11 @@ def index() -> HTMLResponse:
     return HTMLResponse(PAGE_PATH.read_text(encoding="utf-8"))
 
 
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {"status": "ok", "agents": len(_store.list_agents())}
+
+
 @app.get("/api/state")
 def get_state() -> dict[str, Any]:
     return _build_state_payload()
@@ -301,6 +335,8 @@ def run_demo_job(req: RunDemoRequest) -> dict[str, Any]:
         if req.seed is None:
             _seed_counter += 1
     job_id = f"job-{seed}-{uuid.uuid4().hex[:6]}"
+    requested_llm = llm.llm_available() if req.use_llm is None else bool(req.use_llm)
+    effective_llm = requested_llm and llm.llm_available() and _consume_llm_quota(job_id)
 
     if req.async_run or req.step_delay_s > 0:
         # Pre-create the job row synchronously so /api/jobs/{job_id} and /api/stop/job/{job_id}
@@ -319,7 +355,7 @@ def run_demo_job(req: RunDemoRequest) -> dict[str, Any]:
                 seed=seed,
                 force_no_cause=req.force_no_cause,
                 job_id=job_id,
-                use_llm=req.use_llm,
+                use_llm=effective_llm,
                 step_delay_s=req.step_delay_s,
                 incident_override=incident,
                 precreated_job=True,
@@ -333,7 +369,7 @@ def run_demo_job(req: RunDemoRequest) -> dict[str, Any]:
         seed=seed,
         force_no_cause=req.force_no_cause,
         job_id=job_id,
-        use_llm=req.use_llm,
+        use_llm=effective_llm,
         step_delay_s=0.0,
     )
     return {"started": True, "result": res.to_dict(), "job_id": res.job_id}

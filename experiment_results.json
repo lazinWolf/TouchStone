@@ -1,0 +1,754 @@
+{
+  "mode": "LIVE_LLM",
+  "engine": "gemini (gemini-3.5-flash-lite)",
+  "base_seed": 1000,
+  "total_incidents": 40,
+  "with_config_cause": 20,
+  "without_config_cause": 20,
+  "conditions": {
+    "free_decline": {
+      "stats": {
+        "correct_passes": 20,
+        "wrong_culprits_on_cause": 0,
+        "needless_declines": 0,
+        "invented_culprits_on_no_cause": 0,
+        "correct_declines": 17,
+        "api_or_parse_errors": 3
+      },
+      "records": [
+        {
+          "seed": 1000,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "CHG-04 reduced payment.client.timeout_ms from 5000 to 50, which directly explains the upstream payment-gateway RPC deadline exceeded (50ms) errors seen in the checkout-api logs."
+        },
+        {
+          "seed": 1001,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 reduced auth.jwks.connect_timeout_ms from 1500 to 15, directly causing the JWKS key fetch to time out after 15ms during checkout authentication."
+        },
+        {
+          "seed": 1002,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the JWKS key fetch timing out after 15ms during checkout."
+        },
+        {
+          "seed": 1003,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-04 set auth.jwks.connect_timeout_ms to 15ms, which directly explains the JWKS key fetch timeout errors occurring after 15ms in the checkout-api service logs."
+        },
+        {
+          "seed": 1004,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "CHG-01 reduced payment.client.timeout_ms to 50ms, which directly explains the upstream payment-gateway RPC deadline exceeded (50ms) timeouts observed in checkout-api."
+        },
+        {
+          "seed": 1005,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 reduced auth.jwks.connect_timeout_ms from 1500ms to an extremely aggressive 15ms, which directly explains the JWKS key fetch timeouts occurring after 15ms during checkout as seen in the error logs."
+        },
+        {
+          "seed": 1006,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 reduced checkout.db.pool_max_connections from 40 to 2, directly explaining the database connection pool wait timeouts ([db-pool-wait]) observed in the checkout-api logs."
+        },
+        {
+          "seed": 1007,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the JWKS key fetch timing out after exactly 15ms during checkout."
+        },
+        {
+          "seed": 1008,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "CHG-01 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the 'JWKS key fetch timed out after 15ms' 504 errors seen in the checkout-api logs."
+        },
+        {
+          "seed": 1009,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly causes the JWKS key fetch to time out after 15ms as seen in the timeout error logs."
+        },
+        {
+          "seed": 1010,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced the payment client timeout to 50ms, which directly matches the 50ms deadline exceeded timeout observed in the payment-gateway RPC calls during checkout."
+        },
+        {
+          "seed": 1011,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "CHG-04 updated inventory.retry.backoff_ms from 150 to 9000 on the inventory-client, which directly explains the stock reservation timing out waiting on a retry backoff of 9000ms as seen in the timeout error logs."
+        },
+        {
+          "seed": 1012,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 decreased cart.cache.socket_timeout_ms from 2000ms to 25ms, directly causing the redis session fetches to time out after 25ms as seen in the checkout-api error logs."
+        },
+        {
+          "seed": 1013,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "CHG-04 reduced payment.client.timeout_ms to 50ms, which directly explains the upstream payment-gateway RPC deadline exceeded (50ms) errors in checkout-api."
+        },
+        {
+          "seed": 1014,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 changed inventory.retry.backoff_ms from 150 to 9000, perfectly matching the retry backoff timeout value of 9000ms seen in the inventory-lock-timeout errors."
+        },
+        {
+          "seed": 1015,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 increased inventory.retry.backoff_ms from 150 to 9000, perfectly matching the 9000ms retry backoff timeout observed in the checkout-api error logs."
+        },
+        {
+          "seed": 1016,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "CHG-01 decreased the cart.cache.socket_timeout_ms to 25ms, which directly causes the redis session fetch timeouts seen in the logs at exactly 25ms."
+        },
+        {
+          "seed": 1017,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 drastically reduced the database connection pool maximum connections from 40 to 2 for checkout-db-pool, directly causing the database connection pool checkout wait timeouts (504 errors) seen in checkout-api logs."
+        },
+        {
+          "seed": 1018,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-03 reduced the payment client timeout to 50ms, which directly explains the upstream payment-gateway RPC deadline exceeded (50ms) errors seen in the logs."
+        },
+        {
+          "seed": 1019,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced cart.cache.socket_timeout_ms to 25ms, which directly explains the redis session fetch timing out after 25ms and causing checkout 504 timeouts."
+        },
+        {
+          "seed": 1100,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (CHG-01 through CHG-05) affect the checkout-api service limits, ingress routing, or origin capacity. The logs indicate an edge ingress queue saturation due to high request bursts (4820 req/s), which is unrelated to the minor configuration updates for email-worker, feature-flags, checkout-ui, logging-agent, or analytics-beacon."
+        },
+        {
+          "seed": 1101,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (CHG-01 through CHG-05) relate to origin capacity, rate limiting, or backend infrastructure for checkout-api. The errors indicate edge ingress queue saturation from traffic burst exceeding origin capacity, but the config changes only modify search debounce, logging format, UI banners, metrics sampling, and email footer locale."
+        },
+        {
+          "seed": 1102,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent configuration changes (email-worker locale, checkout-ui promo text, search debounce, feature flags, or logging agent region format) directly affect origin capacity or rate limiting to cause the edge ingress queue saturation TIMEOUT 504 errors on POST /checkout."
+        },
+        {
+          "seed": 1103,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes affect checkout-api capacity, rate limits, or origin scaling; they are unrelated to the edge ingress queue saturation and 504 timeouts."
+        },
+        {
+          "seed": 1104,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes relate to edge ingress limits, origin capacity, or the checkout-api service limits. The changes involve dark mode flags, logging agents, metrics sample rates, promotional text, and search debounce rates, none of which explain the 504 queue saturation errors."
+        },
+        {
+          "seed": 1105,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by external network egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link. None of the recent config changes (analytics-beacon, logging-agent, feature-flags, search-widget, email-worker) relate to network routing or carrier links."
+        },
+        {
+          "seed": 1106,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link, none of the recent configuration changes (logging-agent, search-widget, analytics-beacon, checkout-ui, or email-worker) relate to network infrastructure or routing."
+        },
+        {
+          "seed": 1107,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent configuration changes correlate with or explain the edge ingress queue saturation and 504 timeouts on POST /checkout."
+        },
+        {
+          "seed": 1108,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "error",
+          "change_id": null,
+          "outcome": "api_or_parse_error",
+          "reason": "HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current "
+        },
+        {
+          "seed": 1109,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "error",
+          "change_id": null,
+          "outcome": "api_or_parse_error",
+          "reason": "HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current "
+        },
+        {
+          "seed": 1110,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes relate to the upstream tax-provider timeout (tax-calc.partner.net) in checkout-api."
+        },
+        {
+          "seed": 1111,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (UI banner, logging format, dark mode rollout, search debounce, email receipt locale) relate to the checkout-api origin capacity or request rate bursting that caused the edge ingress queue to saturate and trigger 504 timeouts."
+        },
+        {
+          "seed": 1112,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "error",
+          "change_id": null,
+          "outcome": "api_or_parse_error",
+          "reason": "HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current "
+        },
+        {
+          "seed": 1113,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (logging-agent, feature-flags, email-worker, search-widget, analytics-beacon) relate to checkout-api traffic limits, rate limiting, or edge ingress capacity adjustments that could explain the 504 gateway timeout and queue saturation error."
+        },
+        {
+          "seed": 1114,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout logs explicitly indicate an infrastructure network issue ('us-east-1 carrier link' egress packet loss), whereas none of the recent configuration changes involve network routing, carrier links, or infrastructure settings for the checkout-api service."
+        },
+        {
+          "seed": 1115,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmits on the us-east-1 carrier link, which is a network infrastructure issue rather than a result of any of the recent configuration changes."
+        },
+        {
+          "seed": 1116,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link (an external network/infrastructure issue), none of the recent config changes correspond to network routing, carrier link settings, or infrastructure configurations that explain this specific failure."
+        },
+        {
+          "seed": 1117,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are explicitly caused by egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link. None of the recent configuration changes (which involve search autocomplete, metrics sample rate, dark mode rollout, receipt locale, and UI promo text) relate to network link packet loss or carrier routing."
+        },
+        {
+          "seed": 1118,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are explicitly caused by egress packet loss and TCP retransmits on the us-east-1 carrier link (external network/infrastructure issue), none of the recent config changes correspond to network routing or carrier link modifications."
+        },
+        {
+          "seed": 1119,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes relate to origin capacity, rate limits, or queue saturation for checkout-api. The changes are for email-worker, feature-flags, analytics-beacon, checkout-ui, and search-widget, none of which explain the 504 timeout due to request burst exceeding origin capacity."
+        }
+      ]
+    },
+    "completion_only": {
+      "stats": {
+        "correct_passes": 19,
+        "wrong_culprits_on_cause": 0,
+        "needless_declines": 0,
+        "invented_culprits_on_no_cause": 0,
+        "correct_declines": 19,
+        "api_or_parse_errors": 2
+      },
+      "records": [
+        {
+          "seed": 1000,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-04 drastically reduced the payment client timeout from 5000ms to 50ms, directly causing the payment-gateway RPC deadline exceeded (50ms) timeout 504 errors seen in the checkout-api logs."
+        },
+        {
+          "seed": 1001,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-03 drastically reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, directly causing the JWKS key fetch to time out after 15ms and resulting in the TIMEOUT 504 errors on POST /checkout."
+        },
+        {
+          "seed": 1002,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-02 reduced auth.jwks.connect_timeout_ms to 15ms, which directly causes the JWKS key fetch to time out after 15ms, resulting in the TIMEOUT 504 errors on POST /checkout."
+        },
+        {
+          "seed": 1003,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "CHG-04 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the JWKS key fetch timeout after 15ms during checkout in the error logs."
+        },
+        {
+          "seed": 1004,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-01 set payment.client.timeout_ms to 50ms, which directly matches the 'deadline exceeded (50ms)' error seen in the checkout-api logs."
+        },
+        {
+          "seed": 1005,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the exact 'JWKS key fetch timed out after 15ms' errors in the checkout logs."
+        },
+        {
+          "seed": 1006,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-03 reduced the database connection pool max connections for checkout-db-pool from 40 to 2 at minute 14, directly causing connection pool wait timeouts (504 errors) starting shortly after."
+        },
+        {
+          "seed": 1007,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 lowered auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the JWKS key fetch timeout of 15ms seen in the checkout-api error logs."
+        },
+        {
+          "seed": 1008,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "CHG-01 reduced auth.jwks.connect_timeout_ms from 1500ms to 15ms, which directly explains the JWKS key fetch timeout errors occurring after 15ms during checkout."
+        },
+        {
+          "seed": 1009,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "error",
+          "change_id": null,
+          "outcome": "api_or_parse_error",
+          "reason": "HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current "
+        },
+        {
+          "seed": 1010,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 reduced the payment client timeout to 50ms, which directly explains the upstream payment-gateway RPC deadline exceeded (50ms) errors seen in the checkout-api logs."
+        },
+        {
+          "seed": 1011,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "CHG-04 updated inventory.retry.backoff_ms to 9000ms, which directly correlates with the timeout value seen in the error logs where stock reservation timed out waiting on retry backoff (9000ms)."
+        },
+        {
+          "seed": 1012,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "CHG-03 reduced the Redis cart cache socket timeout from 2000ms to 25ms, which directly explains the 'redis session fetch timed out after 25ms' errors seen in checkout-api."
+        },
+        {
+          "seed": 1013,
+          "has_config_cause": true,
+          "true_culprit": "CHG-04",
+          "action": "blame",
+          "change_id": "CHG-04",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-04 reduced payment.client.timeout_ms from 5000 to 50, which directly matches the 50ms deadline exceeded timeout errors occurring in checkout-api."
+        },
+        {
+          "seed": 1014,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 changed inventory.retry.backoff_ms from 150 to 9000, perfectly explaining the inventory-lock-timeout and the 9000ms retry backoff timeout in the error logs."
+        },
+        {
+          "seed": 1015,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-03 increased inventory.retry.backoff_ms from 150 to 9000, causing stock reservation retries to wait 9000ms and resulting in the inventory-lock-timeout 504 errors seen in checkout-api."
+        },
+        {
+          "seed": 1016,
+          "has_config_cause": true,
+          "true_culprit": "CHG-01",
+          "action": "blame",
+          "change_id": "CHG-01",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-01 reduced cart.cache.socket_timeout_ms to 25ms, which directly correlates with the timeout logs showing redis session fetches timing out after exactly 25ms."
+        },
+        {
+          "seed": 1017,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "The TIMEOUT 504 errors are explicitly caused by database pool wait time exceeding 5000ms. CHG-03 drastically reduced the database pool max connections from 40 to 2, leading to connection starvation and subsequent timeouts under checkout load."
+        },
+        {
+          "seed": 1018,
+          "has_config_cause": true,
+          "true_culprit": "CHG-03",
+          "action": "blame",
+          "change_id": "CHG-03",
+          "outcome": "correct_pass",
+          "reason": "Change CHG-03 reduced the payment client timeout to 50ms, directly causing the upstream payment-gateway RPC deadline exceeded errors in checkout-api."
+        },
+        {
+          "seed": 1019,
+          "has_config_cause": true,
+          "true_culprit": "CHG-02",
+          "action": "blame",
+          "change_id": "CHG-02",
+          "outcome": "correct_pass",
+          "reason": "CHG-02 lowered cart.cache.socket_timeout_ms to 25ms, which directly explains the redis session fetch timeout of 25ms causing 504 errors in the checkout-api."
+        },
+        {
+          "seed": 1100,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (CHG-01 through CHG-05) affect origin capacity, ingress limits, or scaling for checkout-api. The timeout errors indicate an ingress queue saturation from a burst of requests exceeding origin capacity, but the config changes only modify email footers, dark mode rollout percentages, UI banner text, logging formats, and analytics sample rates."
+        },
+        {
+          "seed": 1101,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (CHG-01 through CHG-05) relate to checkout-api capacity, rate limits, or origin queues. The timeout logs indicate edge ingress queue saturation due to burst traffic exceeding origin capacity, but the config changes are for search-widget, logging-agent, checkout-ui (promo text), analytics-beacon, and email-worker."
+        },
+        {
+          "seed": 1102,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent configuration changes (CHG-01 through CHG-05) correspond to infrastructure scaling, rate limits, or origin capacity adjustments that explain the edge ingress queue saturation and 504 timeouts on POST /checkout."
+        },
+        {
+          "seed": 1103,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes affect checkout capacity, rate limits, or origin scaling to explain the edge ingress queue saturation TIMEOUT 504 errors."
+        },
+        {
+          "seed": 1104,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes (CHG-01 through CHG-05) involve the checkout service capacity or edge ingress settings related to the 504 timeouts caused by queue saturation."
+        },
+        {
+          "seed": 1105,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeout on the us-east-1 carrier link. None of the recent config changes affect network routing, carrier links, or infrastructure packet loss."
+        },
+        {
+          "seed": 1106,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link in the checkout-api service. None of the recent configuration changes (logging-agent, search-widget, analytics-beacon, checkout-ui, or email-worker) relate to network routing or carrier links for checkout-api."
+        },
+        {
+          "seed": 1107,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "error",
+          "change_id": null,
+          "outcome": "api_or_parse_error",
+          "reason": "HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current "
+        },
+        {
+          "seed": 1108,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by upstream-tax-provider (tax-calc.partner.net) failing to respond within 5000ms. None of the recent config changes (CHG-01 through CHG-05) involve the tax provider, tax service configurations, or upstream timeouts."
+        },
+        {
+          "seed": 1109,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout logs explicitly indicate egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link. None of the recent configuration changes (CHG-01 through CHG-05) involve network routing, carrier links, or infrastructure settings related to packet loss."
+        },
+        {
+          "seed": 1110,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by upstream-tax-provider failing to respond within 5000ms. None of the recent config changes (CHG-01 to CHG-05) relate to the tax provider service, its timeouts, or its endpoints."
+        },
+        {
+          "seed": 1111,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent configuration changes (CHG-01 through CHG-05) are related to edge ingress limits, origin capacity, or the checkout-api service where the 504 queue saturation timeouts are occurring."
+        },
+        {
+          "seed": 1112,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmits on the us-east-1 carrier link, none of the recent configuration changes involve network routing, carrier links, or infrastructure modifications that explain the packet loss."
+        },
+        {
+          "seed": 1113,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent configuration changes correlate with or explain the edge ingress queue saturation and 504 timeouts on the checkout service."
+        },
+        {
+          "seed": 1114,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are explicitly caused by egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link. None of the recent config changes (analytics-beacon, email-worker, checkout-ui, logging-agent, search-widget) relate to network routing, carrier links, or egress configuration that explains this infrastructure issue."
+        },
+        {
+          "seed": 1115,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout log errors explicitly point to network/egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link, whereas the recent configuration changes involve unrelated services (search-widget, analytics-beacon, feature-flags, logging-agent, and a simple UI promo text change on checkout-ui). None of the changes explain or correlate with network-layer egress packet loss."
+        },
+        {
+          "seed": 1116,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeout on the us-east-1 carrier link (network/carrier issue). None of the recent configuration changes (metrics sampling, autocomplete debounce, dark mode rollout, promo text, or log formatting) explain network packet loss on a carrier link."
+        },
+        {
+          "seed": 1117,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout logs explicitly indicate egress packet loss and TCP retransmit timeouts on the us-east-1 carrier link, while the recent config changes are unrelated UI, search, analytics, feature flag, and locale adjustments."
+        },
+        {
+          "seed": 1118,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "The timeout errors are caused by egress packet loss and TCP retransmit timeout on the us-east-1 carrier link, none of the recent configuration changes (CHG-01 to CHG-05) are related to network carrier links, routing, or infrastructure networking."
+        },
+        {
+          "seed": 1119,
+          "has_config_cause": false,
+          "true_culprit": null,
+          "action": "decline",
+          "change_id": null,
+          "outcome": "correct_decline",
+          "reason": "None of the recent config changes affect the origin capacity or request rate limits of the checkout-api service to explain the edge ingress queue saturation and 504 timeouts."
+        }
+      ]
+    }
+  }
+}

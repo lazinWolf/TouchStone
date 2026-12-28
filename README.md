@@ -131,6 +131,16 @@ tests/
   test_end_to_end.py
 ```
 
+## Deploy on Railway
+
+TouchStone includes a single-instance [`Dockerfile`](Dockerfile) and [`railway.toml`](railway.toml) (`--workers 1`, `/health` check) so in-memory Ed25519 keys and mid-job stop threads work cleanly.
+
+1. In [Railway](https://railway.app), click **New Project → Deploy from GitHub repo** and select `lazinWolf/TouchStone`.
+2. Open **Variables** and optionally add:
+   - `GEMINI_API_KEY` (your AI Studio key; defaults to `gemini-3.5-flash-lite`)
+   - `TOUCHSTONE_LLM_MAX_PER_HOUR` (optional; defaults to `30`, falling back to rule-based mode after the cap)
+3. Open **Settings → Networking → Generate Domain** to get your public HTTPS URL.
+
 ## Submission Docs
 
 - [`ONE_PAGER.md`](ONE_PAGER.md) — Pitch, design, trust-table math check, actual attack results, live 40-incident experiment summary, left-outs, and limits.
